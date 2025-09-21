@@ -20,7 +20,7 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
   public constructor() {
     super({
       moves: [],
-      status: 'WAITING_TO_START'
+      status: 'WAITING_TO_START',
     });
 
     this.turn = 'X';

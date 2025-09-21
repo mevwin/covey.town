@@ -51,15 +51,15 @@ export default class QuantumTicTacToeGame extends Game<
         B: [
           [false, false, false],
           [false, false, false],
-          [false, false, false],            
+          [false, false, false],
         ],
         C: [
           [false, false, false],
           [false, false, false],
-          [false, false, false],            
+          [false, false, false],
         ],
       },
-      status: 'WAITING_TO_START'
+      status: 'WAITING_TO_START',
     });
 
     this._games = {
@@ -130,12 +130,12 @@ export default class QuantumTicTacToeGame extends Game<
           B: [
             [false, false, false],
             [false, false, false],
-            [false, false, false],            
+            [false, false, false],
           ],
           C: [
             [false, false, false],
             [false, false, false],
-            [false, false, false],            
+            [false, false, false],
           ],
         },
         status: 'WAITING_TO_START',
@@ -167,7 +167,7 @@ export default class QuantumTicTacToeGame extends Game<
   private _validateMove(move: GameMove<QuantumTicTacToeMove>): void {
     // TODO: implement me
     // A move is valid if the selected board is playable
-    if (this._games[move.move.board].state.status === 'OVER'){
+    if (this._games[move.move.board].state.status === 'OVER') {
       throw new InvalidParametersError(GAME_OVER_MESSAGE);
     }
 
@@ -188,7 +188,9 @@ export default class QuantumTicTacToeGame extends Game<
     this._validateMove(move);
 
     // TODO: implement the guts of this method
-    let occupied: boolean = false;
+    let occupied: boolean;
+
+    occupied = false;
     for (const m of this.state.moves) {
       if (m.col === move.move.col && m.row === move.move.row && m.board === move.move.board) {
         occupied = true;
@@ -198,17 +200,17 @@ export default class QuantumTicTacToeGame extends Game<
     }
 
     if (move.move.board === 'A' && !this._completedBoards.includes('A')) {
-      if (!occupied){
+      if (!occupied) {
         this._games.A.turn = this.turn;
         this._games.A.applyMove(move);
       }
     } else if (move.move.board === 'B' && !this._completedBoards.includes('B')) {
-      if (!occupied){
+      if (!occupied) {
         this._games.B.turn = this.turn;
         this._games.B.applyMove(move);
       }
     } else if (move.move.board === 'C' && !this._completedBoards.includes('C')) {
-      if (!occupied){
+      if (!occupied) {
         this._games.C.turn = this.turn;
         this._games.C.applyMove(move);
       }
@@ -279,7 +281,7 @@ export default class QuantumTicTacToeGame extends Game<
       this.state = {
         ...this.state,
         status: 'OVER',
-        winner: quantumWinner
+        winner: quantumWinner,
       };
     }
   }

@@ -150,8 +150,11 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
 
       //newState.state.publiclyVisible.A[move.row][move.col]
       newState.state.moves.forEach(move => {
-        if ((newState.state.publiclyVisible[move.board][move.row][move.col] && move.gamePiece !== this.gamePiece) ||
-            (!newState.state.publiclyVisible[move.board][move.row][move.col] && move.gamePiece === this.gamePiece)
+        if (
+          (newState.state.publiclyVisible[move.board][move.row][move.col] &&
+            move.gamePiece !== this.gamePiece) ||
+          (!newState.state.publiclyVisible[move.board][move.row][move.col] &&
+            move.gamePiece === this.gamePiece)
         ) {
           newBoards[move.board][move.row][move.col] = move.gamePiece;
         }

@@ -76,7 +76,7 @@ describe('QuantumTicTacToeGame', () => {
     });
 
     describe('game completion w/ winner', () => {
-      it ('game should end after no more moves are made', () => {
+      it('game should end after no more moves are made', () => {
         makeMove(player1, 'A', 0, 0); // X
         makeMove(player2, 'B', 0, 0); // O
         makeMove(player1, 'A', 0, 1); // X
@@ -95,7 +95,7 @@ describe('QuantumTicTacToeGame', () => {
     });
 
     describe('game tie', () => {
-      it ('should end game with no winner after no more moves are made', () => {
+      it('should end game with no winner after no more moves are made', () => {
         makeMove(player1, 'A', 0, 0); // X
         makeMove(player2, 'B', 0, 0); // O
         makeMove(player1, 'A', 0, 1); // X
@@ -114,7 +114,6 @@ describe('QuantumTicTacToeGame', () => {
         makeMove(player1, 'C', 2, 1); // X
         makeMove(player2, 'C', 2, 2); // O
         makeMove(player1, 'C', 2, 0); // X
-        
 
         expect(game.state.status).toBe('OVER');
         expect(game.state.winner).toBe(undefined);
@@ -123,7 +122,7 @@ describe('QuantumTicTacToeGame', () => {
     });
 
     describe('skipping turn', () => {
-      it ('should skip other player\'s turn if placing on marked space', () => {
+      it("should skip other player's turn if placing on marked space", () => {
         makeMove(player1, 'A', 0, 0); // X
         makeMove(player2, 'A', 0, 0); // O
 
