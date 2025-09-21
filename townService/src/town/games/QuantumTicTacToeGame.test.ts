@@ -57,7 +57,7 @@ describe('QuantumTicTacToeGame', () => {
     it('should place a piece on an empty square', () => {
       makeMove(player1, 'A', 0, 0);
       // @ts-expect-error - private property
-      expect(game._games.A._board[0][0]).toBe('X');
+      expect(game._games.A.board[0][0]).toBe('X');
       expect(game.state.moves.length).toBe(1);
     });
 
@@ -72,6 +72,63 @@ describe('QuantumTicTacToeGame', () => {
 
         expect(game.state.xScore).toBe(1);
         expect(game.state.oScore).toBe(0);
+      });
+    });
+
+    describe('game completion w/ winner', () => {
+      it ('game should end after no more moves are made', () => {
+        makeMove(player1, 'A', 0, 0); // X
+        makeMove(player2, 'B', 0, 0); // O
+        makeMove(player1, 'A', 0, 1); // X
+        makeMove(player2, 'B', 0, 1); // O
+        makeMove(player1, 'A', 0, 2); // X -> scores 1 point
+        makeMove(player2, 'B', 0, 2); // O -> scores 1 point
+        makeMove(player1, 'C', 0, 0); // X
+        makeMove(player2, 'C', 1, 0); // O
+        makeMove(player1, 'C', 0, 1); // X
+        makeMove(player2, 'C', 1, 1); // O
+        makeMove(player1, 'C', 0, 2); // X -> scores 1 point
+
+        expect(game.state.status).toBe('OVER');
+        expect(game.state.winner).toBe(player1.id);
+      });
+    });
+
+    describe('game tie', () => {
+      it ('should end game with no winner after no more moves are made', () => {
+        makeMove(player1, 'A', 0, 0); // X
+        makeMove(player2, 'B', 0, 0); // O
+        makeMove(player1, 'A', 0, 1); // X
+        makeMove(player2, 'B', 0, 1); // O
+        makeMove(player1, 'A', 0, 2); // X -> scores 1 point
+        makeMove(player2, 'B', 0, 2); // O -> scores 1 point
+
+        makeMove(player1, 'C', 0, 0); // X
+        makeMove(player2, 'C', 0, 1); // O
+        makeMove(player1, 'C', 0, 2); // X
+
+        makeMove(player2, 'C', 1, 0); // O
+        makeMove(player1, 'C', 1, 2); // X
+        makeMove(player2, 'C', 1, 1); // O
+
+        makeMove(player1, 'C', 2, 1); // X
+        makeMove(player2, 'C', 2, 2); // O
+        makeMove(player1, 'C', 2, 0); // X
+        
+
+        expect(game.state.status).toBe('OVER');
+        expect(game.state.winner).toBe(undefined);
+        expect(game.state.xScore).toBe(game.state.oScore);
+      });
+    });
+
+    describe('skipping turn', () => {
+      it ('should skip other player\'s turn if placing on marked space', () => {
+        makeMove(player1, 'A', 0, 0); // X
+        makeMove(player2, 'A', 0, 0); // O
+
+        expect(game.turn).toBe('X');
+        expect(game.state.publiclyVisible.A[0][0]).toBe(true);
       });
     });
   });
