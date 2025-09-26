@@ -148,12 +148,17 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
         ],
       };
 
-      //newState.state.publiclyVisible.A[move.row][move.col]
       newState.state.moves.forEach(move => {
         if (
-          (newState.state.publiclyVisible[move.board][move.row][move.col] &&
+          move.gamePiece !== this._boards[move.board][move.row][move.col] &&
+          this._boards[move.board][move.row][move.col] !== undefined &&
+          newModel.game?.state.publiclyVisible[move.board][move.row][move.col]
+        ) {
+          newBoards[move.board][move.row][move.col] = this._boards[move.board][move.row][move.col];
+        } else if (
+          (newModel.game?.state.publiclyVisible[move.board][move.row][move.col] &&
             move.gamePiece !== this.gamePiece) ||
-          (!newState.state.publiclyVisible[move.board][move.row][move.col] &&
+          (!newModel.game?.state.publiclyVisible[move.board][move.row][move.col] &&
             move.gamePiece === this.gamePiece)
         ) {
           newBoards[move.board][move.row][move.col] = move.gamePiece;

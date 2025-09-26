@@ -22,11 +22,10 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
       moves: [],
       status: 'WAITING_TO_START',
     });
-
     this.turn = 'X';
   }
 
-  public get board() {
+  private get _board() {
     const { moves } = this.state;
     const board = [
       ['', '', ''],
@@ -40,57 +39,42 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
   }
 
   private _checkForGameEnding() {
+    const board = this._board;
     // A game ends when there are 3 in a row
     // Check for 3 in a row or column
     for (let i = 0; i < 3; i++) {
-      if (
-        this.board[i][0] !== '' &&
-        this.board[i][0] === this.board[i][1] &&
-        this.board[i][0] === this.board[i][2]
-      ) {
+      if (board[i][0] !== '' && board[i][0] === board[i][1] && board[i][0] === board[i][2]) {
         this.state = {
           ...this.state,
           status: 'OVER',
-          winner: this.board[i][0] === 'X' ? this.state.x : this.state.o,
+          winner: board[i][0] === 'X' ? this.state.x : this.state.o,
         };
         return;
       }
-      if (
-        this.board[0][i] !== '' &&
-        this.board[0][i] === this.board[1][i] &&
-        this.board[0][i] === this.board[2][i]
-      ) {
+      if (board[0][i] !== '' && board[0][i] === board[1][i] && board[0][i] === board[2][i]) {
         this.state = {
           ...this.state,
           status: 'OVER',
-          winner: this.board[0][i] === 'X' ? this.state.x : this.state.o,
+          winner: board[0][i] === 'X' ? this.state.x : this.state.o,
         };
         return;
       }
     }
     // Check for 3 in a diagonal
-    if (
-      this.board[0][0] !== '' &&
-      this.board[0][0] === this.board[1][1] &&
-      this.board[0][0] === this.board[2][2]
-    ) {
+    if (board[0][0] !== '' && board[0][0] === board[1][1] && board[0][0] === board[2][2]) {
       this.state = {
         ...this.state,
         status: 'OVER',
-        winner: this.board[0][0] === 'X' ? this.state.x : this.state.o,
+        winner: board[0][0] === 'X' ? this.state.x : this.state.o,
       };
       return;
     }
     // Check for 3 in the other diagonal
-    if (
-      this.board[0][2] !== '' &&
-      this.board[0][2] === this.board[1][1] &&
-      this.board[0][2] === this.board[2][0]
-    ) {
+    if (board[0][2] !== '' && board[0][2] === board[1][1] && board[0][2] === board[2][0]) {
       this.state = {
         ...this.state,
         status: 'OVER',
-        winner: this.board[0][2] === 'X' ? this.state.x : this.state.o,
+        winner: board[0][2] === 'X' ? this.state.x : this.state.o,
       };
       return;
     }
@@ -167,7 +151,6 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
     };
     this._validateMove(cleanMove);
     this._applyMove(cleanMove);
-
     this.turn = this.turn === 'X' ? 'O' : 'X';
   }
 
@@ -226,7 +209,6 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
         moves: [],
         status: 'WAITING_TO_START',
       };
-      this.turn = 'X';
       return;
     }
     if (this.state.x === player.id) {

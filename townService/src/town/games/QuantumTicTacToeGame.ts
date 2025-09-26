@@ -5,6 +5,7 @@ import InvalidParametersError, {
   PLAYER_ALREADY_IN_GAME_MESSAGE,
   PLAYER_NOT_IN_GAME_MESSAGE,
   GAME_OVER_MESSAGE,
+  INVALID_MOVE_MESSAGE,
 } from '../../lib/InvalidParametersError';
 import {
   GameMove,
@@ -34,7 +35,7 @@ export default class QuantumTicTacToeGame extends Game<
 
   private _completedBoards: string[] = [];
 
-  public turn: 'X' | 'O';
+  private _turn: 'X' | 'O';
 
   public constructor() {
     // TODO: implement me
@@ -70,7 +71,7 @@ export default class QuantumTicTacToeGame extends Game<
     this._xScore = 0;
     this._oScore = 0;
     this._moveCount = 0;
-    this.turn = 'X';
+    this._turn = 'X';
   }
 
   protected _join(player: Player): void {
@@ -140,7 +141,7 @@ export default class QuantumTicTacToeGame extends Game<
         },
         status: 'WAITING_TO_START',
       };
-      this.turn = 'X';
+      this._turn = 'X';
 
       return;
     }
@@ -165,56 +166,67 @@ export default class QuantumTicTacToeGame extends Game<
    * @see TicTacToeGame#_validateMove
    */
   private _validateMove(move: GameMove<QuantumTicTacToeMove>): void {
-    // TODO: implement me
-    // A move is valid if the selected board is playable
-    if (this._games[move.move.board].state.status === 'OVER') {
-      throw new InvalidParametersError(GAME_OVER_MESSAGE);
-    }
-
-    // A move is only valid if it is the player's turn
-    if (move.move.gamePiece === 'X' && this.turn === 'O') {
-      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
-    } else if (move.move.gamePiece === 'O' && this.turn === 'X') {
-      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
-    }
-
     // A move is valid only if game is in progress
     if (this.state.status !== 'IN_PROGRESS') {
       throw new InvalidParametersError(GAME_NOT_IN_PROGRESS_MESSAGE);
     }
+
+    // A move is valid if the space is empty
+    for (const m of this.state.moves) {
+      if (
+        m.col === move.move.col &&
+        m.row === move.move.row &&
+        m.board === move.move.board &&
+        m.gamePiece === move.move.gamePiece
+      ) {
+        throw new InvalidParametersError(INVALID_MOVE_MESSAGE);
+      }
+    }
+
+    // A move is valid if the selected board is playable and without a winner
+    if (
+      this._games[move.move.board].state.status === 'OVER' &&
+      this._games[move.move.board].state.winner !== undefined
+    ) {
+      throw new InvalidParametersError(GAME_OVER_MESSAGE);
+    }
+
+    // A move is valid if the selected square is not publiclyVisible
+    if (this.state.publiclyVisible[move.move.board][move.move.row][move.move.col]) {
+      throw new InvalidParametersError(INVALID_MOVE_MESSAGE);
+    }
+
+    // A move is only valid if it is the player's turn
+    if (move.move.gamePiece === 'X' && this._turn === 'O') {
+      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
+    } else if (move.move.gamePiece === 'O' && this._turn === 'X') {
+      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
+    }
   }
 
   public applyMove(move: GameMove<QuantumTicTacToeMove>): void {
+    let skipTurn: boolean;
+
     this._validateMove(move);
 
-    // TODO: implement the guts of this method
-    let occupied: boolean;
-
-    occupied = false;
+    skipTurn = false;
     for (const m of this.state.moves) {
-      if (m.col === move.move.col && m.row === move.move.row && m.board === move.move.board) {
-        occupied = true;
+      if (
+        m.col === move.move.col &&
+        m.row === move.move.row &&
+        m.board === move.move.board &&
+        m.gamePiece !== move.move.gamePiece
+      ) {
         this.state.publiclyVisible[move.move.board][move.move.row][move.move.col] = true;
-        break;
+        skipTurn = true;
       }
     }
 
-    if (move.move.board === 'A' && !this._completedBoards.includes('A')) {
-      if (!occupied) {
-        this._games.A.turn = this.turn;
-        this._games.A.applyMove(move);
-      }
-    } else if (move.move.board === 'B' && !this._completedBoards.includes('B')) {
-      if (!occupied) {
-        this._games.B.turn = this.turn;
-        this._games.B.applyMove(move);
-      }
-    } else if (move.move.board === 'C' && !this._completedBoards.includes('C')) {
-      if (!occupied) {
-        this._games.C.turn = this.turn;
-        this._games.C.applyMove(move);
-      }
+    if (!skipTurn) {
+      this._games[move.move.board].turn = this._turn;
+      this._games[move.move.board].applyMove(move);
     }
+
     this._changeTurns();
     this._checkForWins();
 
@@ -225,7 +237,6 @@ export default class QuantumTicTacToeGame extends Game<
       oScore: this._oScore,
     };
     this._moveCount++;
-
     this._checkForGameEnding();
   }
 
@@ -234,7 +245,6 @@ export default class QuantumTicTacToeGame extends Game<
    * Awards points and marks boards as "won" so they can't be played on.
    */
   private _checkForWins(): void {
-    // TODO: implement me
     if (this._games.A.state.status === 'OVER' && !this._completedBoards.includes('A')) {
       if (this._games.A.state.winner === this.state.x) {
         this._xScore++;
@@ -266,15 +276,15 @@ export default class QuantumTicTacToeGame extends Game<
   private _checkForGameEnding(): void {
     // TODO: implement me
     if (
-      this._completedBoards.includes('A') &&
-      this._completedBoards.includes('B') &&
-      this._completedBoards.includes('C')
+      this._games.A.state.status === 'OVER' &&
+      this._games.B.state.status === 'OVER' &&
+      this._games.C.state.status === 'OVER'
     ) {
       let quantumWinner: string | undefined;
 
-      if (this._xScore > this._oScore) {
+      if (this.state.xScore > this.state.oScore) {
         quantumWinner = this.state.x;
-      } else if (this._xScore < this._oScore) {
+      } else if (this.state.xScore < this.state.oScore) {
         quantumWinner = this.state.o;
       }
 
@@ -287,7 +297,6 @@ export default class QuantumTicTacToeGame extends Game<
   }
 
   private _changeTurns(): void {
-    if (this.turn === 'X') this.turn = 'O';
-    else this.turn = 'X';
+    this._turn = this._turn === 'X' ? 'O' : 'X';
   }
 }

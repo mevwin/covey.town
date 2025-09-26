@@ -124,7 +124,7 @@ export interface TicTacToeGameState extends WinnableGameState {
  * Type for a move in Quantum TicTacToe
  */
 export interface QuantumTicTacToeMove extends TicTacToeMove {
-  board: 'A' | 'B' | 'C';
+  board: 'A' | 'B' | 'C',
 }
 
 /**
